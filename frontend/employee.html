@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartStart — Employee Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=112" />
+</head>
+<body class="employee-page">
+  <div id="workspace" class="wx">
+    <aside class="wx-rail" aria-label="Employee navigation">
+      <div class="brand">
+        <div class="brand-mark">SS</div>
+        <div>
+          <div class="brand-name">SmartStart</div>
+          <div class="brand-sub">Employee</div>
+        </div>
+      </div>
+
+      <nav class="wx-nav" aria-label="Workspace sections">
+        <button type="button" class="wx-nav-btn active" data-tab="home">Home</button>
+        <button type="button" class="wx-nav-btn wx-nav-waters" data-waters>What is Waters?</button>
+        <button type="button" class="wx-nav-btn" data-tab="learning">Learning</button>
+        <button type="button" class="wx-nav-btn" data-tab="ask">IRA</button>
+        <button type="button" class="wx-nav-btn" data-tab="basics">Basics</button>
+        <button type="button" class="wx-nav-btn" data-tab="people">People</button>
+        <button type="button" class="wx-nav-btn" data-tab="team">Team</button>
+        <button type="button" class="wx-nav-btn" data-tab="feedback">Feedback</button>
+      </nav>
+
+      <div class="wx-rail-foot">
+        <span class="pill synthetic">SYNTHETIC ONLY</span>
+        <p class="muted tiny wx-access-note">Your workspace only — employer dashboard is not available here.</p>
+        <button type="button" class="btn-link" id="sign-out-btn">Switch account / sign out</button>
+      </div>
+    </aside>
+
+    <div class="wx-main">
+      <header class="wx-top">
+        <div class="wx-identity">
+          <div class="avatar avatar-sm" id="avatar" aria-hidden="true">?</div>
+          <div>
+            <div class="wx-hello" id="wx-hello">Welcome</div>
+            <div class="muted tiny" id="workspace-sub">Loading workspace…</div>
+          </div>
+        </div>
+        <div class="wx-today muted tiny" id="wx-today"></div>
+      </header>
+
+      <div id="load-error" class="load-error" hidden></div>
+
+      <section class="emp-tab active" id="tab-home">
+        <div class="wx-hero" id="profile-card">
+          <div class="wx-hero-copy">
+            <p class="wx-kicker"><span class="badge" id="role-badge">—</span> Your next step</p>
+            <h1 id="next-headline">—</h1>
+            <p class="wx-next-detail" id="next-detail"></p>
+            <p class="wx-meta" id="emp-meta"></p>
+            <div class="wx-hero-actions">
+              <button type="button" class="btn-primary" data-goto="learning">Continue learning</button>
+              <button type="button" class="btn-secondary" id="hero-ask">Ask IRA</button>
+            </div>
+          </div>
+          <div class="wx-hero-stats">
+            <div class="wx-stat">
+              <span class="wx-stat-label">Learning</span>
+              <strong id="stat-learning">—</strong>
+              <div class="wx-stat-bar"><span id="stat-learning-bar"></span></div>
+              <span class="muted tiny" id="stat-learning-sub"></span>
+            </div>
+            <div class="wx-stat">
+              <span class="wx-stat-label">Open tasks</span>
+              <strong id="stat-tasks">—</strong>
+              <span class="muted tiny" id="stat-tasks-sub"></span>
+            </div>
+          </div>
+          <ol class="wx-stages" id="wx-stages" aria-label="Onboarding stages"></ol>
+        </div>
+
+        <button type="button" class="wx-waters-teaser" data-waters>
+          <span class="wx-waters-art" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+          <span class="wx-waters-copy">
+            <span class="wx-waters-kicker">Waters // How it all connects</span>
+            <strong>What is Waters — and where do you fit?</strong>
+            <span>Explore the machine: the science, the technology, the people, and your place in it.</span>
+          </span>
+          <span class="wx-waters-go">Explore →</span>
+        </button>
+
+        <div class="wx-split">
+          <section class="wx-panel">
+            <div class="wx-panel-head">
+              <h2 id="tasks-title">To do</h2>
+              <span class="muted tiny" id="tasks-count"></span>
+            </div>
+            <ul id="task-list" class="wx-checklist"></ul>
+          </section>
+
+          <section class="wx-panel">
+            <div class="wx-panel-head">
+              <h2>Notifications</h2>
+              <span class="notif-badge" id="unread-badge">0</span>
+            </div>
+            <div id="notifications-list" class="notifications-list"></div>
+            <button type="button" class="btn-link wx-more" id="notif-more" hidden></button>
+          </section>
+        </div>
+
+        <section class="wx-panel wx-people-panel">
+          <div class="wx-panel-head">
+            <h2>Your people</h2>
+            <button type="button" class="btn-link wx-more" data-goto="people">See all contacts</button>
+          </div>
+          <div class="wx-people" id="home-people"></div>
+        </section>
+
+        <section class="wx-ira-strip">
+          <div>
+            <strong>Not sure where to go?</strong>
+            <span class="muted tiny">Ask IRA — policies, apps, people, or your own onboarding.
+              New to office life? <button type="button" class="btn-link wx-inline-link" data-goto="basics">Workplace Basics →</button></span>
+          </div>
+          <div class="wx-ira-chips" id="home-recs"></div>
+        </section>
+      </section>
+
+      <section class="emp-tab" id="tab-learning">
+        <header class="wx-section-head">
+          <div>
+            <h1>Learning</h1>
+            <p class="muted" id="track-summary">Your role-specific modules</p>
+          </div>
+          <div class="wx-progress-stat">
+            <strong id="progress-label">0%</strong>
+            <span class="muted tiny" id="progress-counts">0 / 0</span>
+          </div>
+        </header>
+        <div class="progress-wrap wx-progress">
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+        <div id="modules-list" class="modules-list"></div>
+      </section>
+
+      <section class="emp-tab" id="tab-ask">
+        <header class="wx-section-head">
+          <div>
+            <h1>IRA</h1>
+            <p class="muted">I know Waters — and I learn how to help you</p>
+          </div>
+          <div class="wx-head-actions">
+            <button type="button" class="btn-secondary" id="ira-practice">Practice mode</button>
+            <button type="button" class="btn-secondary" id="ira-personalise">Personalise IRA</button>
+          </div>
+        </header>
+        <div class="wx-ask">
+          <div class="cx-banner" id="coach-banner" hidden></div>
+          <div class="ira-stage">
+            <canvas id="ira-globe" class="ira-globe" aria-hidden="true"></canvas>
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+            <div id="ira-onboard" class="gk-overlay" hidden></div>
+          </div>
+          <div class="faq-chips" id="faq-chips"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" maxlength="240" placeholder="Ask me anything about Waters…" autocomplete="off" />
+            <button class="btn-primary" type="submit">Ask</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="emp-tab" id="tab-basics">
+        <header class="wx-section-head">
+          <div>
+            <h1>Workplace Basics</h1>
+            <p class="muted">The unwritten rules nobody tells you — what to say, and why it works</p>
+          </div>
+          <button type="button" class="btn-secondary" data-goto="ask" id="basics-ask">Ask IRA instead</button>
+        </header>
+        <div id="basics-list" class="bx-list"></div>
+      </section>
+
+      <section class="emp-tab" id="tab-people">
+        <header class="wx-section-head">
+          <div>
+            <h1>People</h1>
+            <p class="muted">Who to contact for docs, IT, and mentoring — click anyone for their email, or let IRA draft one</p>
+          </div>
+        </header>
+        <div id="people-now" class="pp-now" hidden></div>
+        <h2 class="pp-h">Your key contacts</h2>
+        <div id="consult-list" class="consult-grid"></div>
+        <div class="pp-split">
+          <section class="wx-panel pp-panel">
+            <header class="wx-panel-head">
+              <h2>Who do I ask about…</h2>
+              <span class="muted tiny">Pick a question — we'll open the right person</span>
+            </header>
+            <ul id="people-router" class="pp-router"></ul>
+          </section>
+          <section class="wx-panel pp-panel">
+            <header class="wx-panel-head">
+              <h2>From your team</h2>
+              <button type="button" class="btn-link wx-more" data-goto="team">See whole team →</button>
+            </header>
+            <ul id="people-team" class="pp-team"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="emp-tab" id="tab-team">
+        <header class="wx-section-head">
+          <div>
+            <h1 id="team-title">Team</h1>
+            <p class="muted" id="team-blurb">The people you'll work with and what they know best — add your skills on your card</p>
+          </div>
+          <span class="muted tiny" id="team-count"></span>
+        </header>
+        <div class="wx-team-search">
+          <input id="team-search" type="search" placeholder="Search by name, role or skill — e.g. payroll, Workday" autocomplete="off" />
+        </div>
+        <div id="team-list" class="wx-team-grid"></div>
+      </section>
+
+      <section class="emp-tab" id="tab-feedback">
+        <header class="wx-section-head">
+          <div>
+            <h1>Feedback</h1>
+            <p class="muted">Two minutes, anonymous, and it shapes onboarding for the next person who joins</p>
+          </div>
+        </header>
+        <div class="fb">
+          <div class="fb-main">
+            <section class="wx-panel fb-journey">
+              <div class="fb-kicker"><span>1</span>Pick a moment from your onboarding</div>
+              <div id="fb-steps" class="fb-steps" role="radiogroup" aria-label="Onboarding step"></div>
+            </section>
+
+            <form id="feedback-form" class="wx-panel fb-form" novalidate>
+              <div class="fb-kicker"><span>2</span>Tell us how it went</div>
+              <h2 id="fb-question">How was it?</h2>
+              <p class="muted fb-context" id="fb-context"></p>
+
+              <div class="fb-scale" id="rating-row" role="radiogroup" aria-label="Rating"></div>
+
+              <div class="fb-block" id="fb-tags-wrap" hidden>
+                <span class="fb-label">What stood out? <span class="muted">Pick any</span></span>
+                <div id="fb-tags" class="fb-tags"></div>
+              </div>
+
+              <label class="fb-block">
+                <span class="fb-label" id="fb-note-label">Anything else? <span class="muted">Optional</span></span>
+                <textarea id="feedback-comment" maxlength="500" rows="3" placeholder="What helped, what got in the way, what would you change?"></textarea>
+                <span class="muted tiny fb-count" id="feedback-count">0 / 500</span>
+              </label>
+
+              <div class="fb-submit">
+                <label class="fb-switch">
+                  <input type="checkbox" id="feedback-anon" checked />
+                  <span class="fb-switch-ui" aria-hidden="true"></span>
+                  <span class="fb-switch-copy">
+                    <strong id="fb-anon-title">Anonymous</strong>
+                    <span class="muted tiny" id="fb-anon-sub">Your name isn't attached to this response</span>
+                  </span>
+                </label>
+                <button type="submit" class="btn-primary" id="fb-submit" disabled>Send feedback</button>
+              </div>
+              <span class="muted tiny fb-status" id="feedback-status" role="status"></span>
+            </form>
+
+            <section class="wx-panel fb-thanks" id="fb-thanks" hidden>
+              <span class="fb-thanks-ic" aria-hidden="true">✓</span>
+              <h2 id="fb-thanks-title">Thanks — that really helps</h2>
+              <p class="muted" id="fb-thanks-sub"></p>
+              <div class="fb-thanks-actions" id="fb-thanks-actions"></div>
+            </section>
+          </div>
+
+          <aside class="fb-side">
+            <section class="wx-panel fb-privacy">
+              <h2>How anonymity works</h2>
+              <ul>
+                <li><span class="fb-dot">1</span><div><strong>No name attached</strong><span class="muted tiny">People Operations sees the step, rating and your words — not who wrote them.</span></div></li>
+                <li><span class="fb-dot">2</span><div><strong>Grouped before anyone reads it</strong><span class="muted tiny">Results are shown by onboarding step, only once at least 5 people have answered.</span></div></li>
+                <li><span class="fb-dot">3</span><div><strong>Only you see your history</strong><span class="muted tiny">Your list on this page is private to your account.</span></div></li>
+              </ul>
+            </section>
+            <section class="wx-panel fb-wedid">
+              <h2>You said, we did</h2>
+              <ul>
+                <li><span class="fb-said">“The document packet was confusing”</span><span class="fb-did">iCIMS now lists exactly which forms are still missing.</span><span class="muted tiny">Aug 2026</span></li>
+                <li><span class="fb-said">“I waited days for my laptop”</span><span class="fb-did">Laptops are now ordered the day your documents are complete.</span><span class="muted tiny">Jul 2026</span></li>
+                <li><span class="fb-said">“I didn't know who to ask”</span><span class="fb-did">Every joiner gets a mentor or buddy and IRA before Day 1.</span><span class="muted tiny">Jun 2026</span></li>
+              </ul>
+            </section>
+            <section class="wx-panel">
+              <h2>Your submissions</h2>
+              <div id="feedback-history" class="fb-history"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="wx-drawer-backdrop" id="wx-drawer-backdrop" hidden></div>
+  <aside class="wx-drawer" id="wx-drawer" role="dialog" aria-modal="true" aria-labelledby="wx-drawer-title" hidden>
+    <div class="wx-drawer-bar">
+      <button type="button" class="wx-drawer-back" id="wx-drawer-back" hidden>← Back</button>
+      <button type="button" class="wx-drawer-close" id="wx-drawer-close" aria-label="Close">×</button>
+    </div>
+    <div class="wx-drawer-body" id="wx-drawer-body"></div>
+  </aside>
+  <div class="wx-toast" id="wx-toast" role="status" hidden></div>
+
+  <div class="wm" id="wm" role="dialog" aria-modal="true" aria-label="Waters — how it all connects" hidden>
+    <canvas class="wm-canvas" aria-hidden="true"></canvas>
+    <div class="wm-grain" aria-hidden="true"></div>
+    <div class="wm-net" aria-hidden="true"></div>
+    <div class="wm-labels"></div>
+    <div class="wm-markers"></div>
+
+    <header class="wm-top">
+      <div class="wm-brand"><strong>Waters</strong><span>//</span>How it all connects</div>
+      <nav class="wm-rail" aria-label="Chapters"></nav>
+      <div class="wm-top-actions">
+        <button type="button" class="wm-open-skip">Skip intro</button>
+        <button type="button" class="wm-src-btn">Sources</button>
+        <button type="button" class="wm-close" aria-label="Close">×</button>
+      </div>
+    </header>
+
+    <button type="button" class="wm-theme-toggle" aria-pressed="false" aria-label="Toggle Waters brand colors" title="Waters brand colors">
+      <span class="wm-theme-toggle-swatch" aria-hidden="true"></span>
+      <span class="wm-theme-toggle-text">Brand</span>
+    </button>
+
+    <section class="wm-open" aria-label="Prologue: seeing is not the same as understanding">
+      <div class="wm-open-scroll" tabindex="0" aria-label="Prologue. Scroll to move through the story."><div class="wm-open-track"></div></div>
+      <p class="wm-open-line is-hero" data-beat="see"><span class="ln">We see</span><span class="ln">the world</span><span class="ln"><em>around us.</em></span></p>
+      <p class="wm-open-line is-hero is-q" data-beat="understand"><span class="ln">But how much of it</span><span class="ln">do we <em>really</em></span><span class="ln"><em>understand?</em></span></p>
+      <p class="wm-open-line is-side" data-beat="medicine"><span class="wm-open-kick">01 / 04 · Medicine</span><span class="ln">A medicine</span><span class="ln">can look</span><span class="ln"><em>perfect.</em></span></p>
+      <p class="wm-open-line is-side is-r" data-beat="water"><span class="wm-open-kick">02 / 04 · Water</span><span class="ln">Water can</span><span class="ln">look <em>crystal</em></span><span class="ln"><em>clear.</em></span></p>
+      <p class="wm-open-line is-side" data-beat="food"><span class="wm-open-kick">03 / 04 · Food</span><span class="ln">Food can</span><span class="ln">look <em>simple.</em></span></p>
+      <p class="wm-open-line is-side is-r" data-beat="material"><span class="wm-open-kick">04 / 04 · Materials</span><span class="ln">A material</span><span class="ln">can appear</span><span class="ln"><em>flawless.</em></span></p>
+      <p class="wm-open-line is-statement" data-beat="appearance"><span class="ln">But appearance only</span><span class="ln">tells us <em>so much.</em></span></p>
+      <p class="wm-open-line is-caption" data-beat="within"><span class="ln">Within them are molecules, compounds</span><span class="ln">and interactions <em>too small</em></span><span class="ln"><em>for our eyes to see.</em></span></p>
+      <p class="wm-open-line is-caption" data-beat="identity"><span class="ln">Their identity, composition and</span><span class="ln">properties can make</span><span class="ln"><em>all the difference.</em></span></p>
+      <p class="wm-open-line is-side is-wide" data-beat="observe"><span class="wm-open-kick">The challenge</span><span class="ln">To understand</span><span class="ln">what's inside,</span><span class="ln">scientists need</span><span class="ln"><em>more than observation.</em></span></p>
+      <p class="wm-open-line is-side is-wide" data-beat="separate"><span class="wm-open-kick">The challenge</span><span class="ln">They need ways to</span><span class="ln"><em>separate, measure</em></span><span class="ln"><em>and characterise</em> the</span><span class="ln">world at its smallest scales.</span></p>
+      <section class="wm-open-scene wm-sep" data-beat="puzzle" aria-label="Separation, explained with a jigsaw puzzle">
+        <p class="wm-scene-kick">The idea · Separation</p>
+        <h2 class="wm-scene-h">To see the whole picture, <em>separate it first.</em></h2>
+        <div class="wm-sep-stage">
+          <svg class="wm-sep-svg" viewBox="0 0 1000 400" aria-hidden="true"></svg>
+          <div class="wm-sep-cap is-a"><b>Before · Unseparated</b><strong>Everything at once</strong><span>One pile of overlapping pieces.</span></div>
+          <div class="wm-sep-cap is-b"><b>After · Separated</b><strong>One group at a time</strong><span>Sorted by colour and edge, each set stands alone. Every piece is quickly recognised, and the whole picture falls into place.</span></div>
+        </div>
+      </section>
+      <p class="wm-open-line is-top" data-beat="analytical"><span class="wm-open-kick is-div">01 / 04<b class="wm-open-div">Analytical Sciences</b>Liquid chromatography</span><span class="ln">Separate a sample into its parts,</span><span class="ln">then <em>identify each one.</em></span></p>
+      <p class="wm-open-line is-top" data-beat="bio"><span class="wm-open-kick is-div">02 / 04<b class="wm-open-div">Biosciences</b>Flow cytometry</span><span class="ln">Read thousands of cells,</span><span class="ln"><em>one at a time.</em></span></p>
+      <p class="wm-open-line is-top" data-beat="dx"><span class="wm-open-kick is-div">03 / 04<b class="wm-open-div">Advanced Diagnostics</b>Microbiology</span><span class="ln">Detect an infection,</span><span class="ln">then find <em>what's causing it.</em></span></p>
+      <p class="wm-open-line is-top" data-beat="mat"><span class="wm-open-kick is-div">04 / 04<b class="wm-open-div">Materials Sciences</b>Thermal analysis</span><span class="ln">Test how a material</span><span class="ln"><em>behaves under heat.</em></span></p>
+      <p class="wm-open-line is-statement" data-beat="together"><span class="ln">Four ways of seeing</span><span class="ln"><em>the unseen.</em></span></p>
+      <section class="wm-open-scene wm-mk" data-beat="markets" aria-label="Solving problems that matter">
+        <p class="wm-scene-kick">Where it matters</p>
+        <h2 class="wm-scene-h">Solving problems <em>that matter.</em></h2>
+        <ol class="wm-mk-row"><li style="--i:0"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 6h12M20 6v8l-7 22a4 4 0 0 0 4 5h14a4 4 0 0 0 4-5l-7-22V6"/><path d="M15 30h18"/></svg><b>Pharma</b><strong>High-quality medicines</strong><span>Small molecules, biologics and novel modalities</span></li><li style="--i:1"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6v12a10 10 0 0 0 20 0V6"/><path d="M24 28v6a7 7 0 0 0 14 0v-4"/><circle cx="38" cy="27" r="3"/></svg><b>Clinical</b><strong>Early disease detection</strong><span>Newborn screening, endocrinology</span></li><li style="--i:2"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38C10 18 22 8 40 8c0 18-10 30-30 30z"/><path d="M10 38 28 20"/></svg><b>Food &amp; Environment</b><strong>Pure food and water</strong><span>PFAS and other contaminants</span></li><li style="--i:3"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="14" width="28" height="20" rx="3"/><path d="M36 20h4v8h-4M20 18l-4 7h8l-4 7"/></svg><b>Materials</b><strong>Safe, renewable energy</strong><span>Batteries, electric vehicles</span></li><li style="--i:4"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8l8 4-6 14-8-4zM20 26l-2 6M12 40h24M30 40a10 10 0 0 0-6-18"/></svg><b>Academic &amp; Government</b><strong>Research</strong><span>Enables scientific discovery</span></li></ol>
+      </section>
+      <section class="wm-open-scene wm-pf wm-life" data-beat="pfas" aria-label="You meet Waters every day">
+        <p class="wm-scene-kick">Closer than you think</p>
+        <h2 class="wm-scene-h">Drank a glass of water today? <em>You've met Waters.</em></h2>
+        <div class="wm-pf-row">
+          <figure class="wm-pf-step" style="--i:0">
+            <svg viewBox="0 0 160 160" aria-hidden="true"><path class="ln" d="M46 24h68l-9 112a8 8 0 0 1-8 7H63a8 8 0 0 1-8-7z"/><path class="wt" d="M50 62h60l-6 74a6 6 0 0 1-6 5H62a6 6 0 0 1-6-5z"/><path class="ln" d="M50 62c10 5 20-5 30 0s20 5 30 0"/></svg>
+            <figcaption><b>The water you drink</b>Tested for invisible contaminants before it reaches your tap.</figcaption>
+          </figure>
+          <figure class="wm-pf-step" style="--i:1">
+            <svg viewBox="0 0 160 160" aria-hidden="true"><rect class="ln" x="34" y="62" width="92" height="40" rx="20" transform="rotate(-35 80 82)"/><path class="ln" d="M80 56v52" transform="rotate(-35 80 82)"/><path class="wt" d="M80 62h26a20 20 0 0 1 0 40H80z" transform="rotate(-35 80 82)"/></svg>
+            <figcaption><b>The medicine you take</b>Checked for purity and the right dose, batch after batch.</figcaption>
+          </figure>
+          <figure class="wm-pf-step" style="--i:2">
+            <svg viewBox="0 0 160 160" aria-hidden="true"><path class="wt" d="M80 136s-46-28-46-62a24 24 0 0 1 46-10 24 24 0 0 1 46 10c0 34-46 62-46 62z"/><path class="ln" d="M80 136s-46-28-46-62a24 24 0 0 1 46-10 24 24 0 0 1 46 10c0 34-46 62-46 62z"/><path class="sg" d="M44 84h22l6-12 8 24 6-12h30"/></svg>
+            <figcaption><b>A newborn's first test</b>A few drops of blood, screened for rare diseases that can be treated early.</figcaption>
+          </figure>
+          <figure class="wm-pf-step" style="--i:3">
+            <svg viewBox="0 0 160 160" aria-hidden="true"><path class="ln" d="M24 92h112a56 40 0 0 1-112 0z"/><path class="wt" d="M58 92c0-16 10-26 22-26s22 10 22 26z"/><path class="ln" d="M80 66c-2-12 4-22 14-26M92 52c8-2 14 2 16 8"/></svg>
+            <figcaption><b>The food on your plate</b>Screened for pesticides and residues you could never see or taste.</figcaption>
+          </figure>
+        </div>
+        <p class="wm-life-end">That's Waters: unseen, every day, <em>helping keep people safe.</em></p>
+      </section>
+      <p class="wm-open-line is-reveal" data-beat="waters"><span class="ln">And this is where</span><span class="ln"><strong>Waters</strong> comes in.</span></p>
+      <div class="wm-open-note" role="status" aria-live="polite"><b></b><span></span></div>
+      <div class="wm-open-cue" aria-hidden="true"><span class="is-desk">Scroll to look closer</span><span class="is-touch">Swipe to look closer</span><i></i></div>
+      <nav class="wm-open-progress" aria-label="Prologue scenes"><i></i></nav>
+    </section>
+
+    <section class="wm-intro">
+      <h1>What is<br />Waters?</h1>
+      <p class="wm-intro-sub">One machine, six parts. Open any part, or take the journey.</p>
+      <div class="wm-intro-actions">
+        <button type="button" class="wm-cta primary wm-begin">Start the journey ↓</button>
+        <button type="button" class="wm-cta wm-free">Explore freely</button>
+      </div>
+    </section>
+
+    <aside class="wm-panel" aria-live="polite"></aside>
+
+    <div class="wm-you-word" aria-hidden="true">And you?</div>
+    <div class="wm-you-float" aria-hidden="true"></div>
+
+    <section class="wm-finale" hidden>
+      <canvas class="wm-ira-orb" aria-hidden="true"></canvas>
+      <p class="wm-ira-name">IRA</p>
+      <h2 class="wm-ira-line"></h2>
+      <p class="wm-ira-sub"></p>
+      <div class="wm-ira-actions"></div>
+      <ol class="wm-journey">
+        <li class="is-done">What is Waters?</li>
+        <li>Where does my team fit?</li>
+        <li>What does my role do?</li>
+        <li>What should I do first?</li>
+      </ol>
+      <button type="button" class="wm-replay">Replay the machine</button>
+    </section>
+
+    <div class="wm-hint"></div>
+
+    <aside class="wm-sources" hidden>
+      <header><strong>Public sources</strong><button type="button" class="wm-sources-close" aria-label="Close sources">×</button></header>
+      <p>Company facts come from public Waters information. Your place in the machine comes from your SmartStart record.</p>
+      <ul class="wm-sources-list"></ul>
+    </aside>
+  </div>
+
+  <script src="/static/session.js?v=17"></script>
+  <script src="/static/motion.js?v=17"></script>
+  <script src="/static/ira-globe.js?v=26"></script>
+  <script src="/static/ira-personal.js?v=27"></script>
+  <script src="/static/waters-gfx3d.js?v=4"></script>
+  <script src="/static/waters-ride-world.js?v=4"></script>
+  <script src="/static/waters-ride.js?v=8"></script>
+  <script src="/static/waters-ride-observe.js?v=5"></script>
+  <script src="/static/waters-ride-play.js?v=3"></script>
+  <script src="/static/waters-ride-areas.js?v=2"></script>
+  <script src="/static/waters-sim.js?v=2"></script>
+  <script src="/static/waters-areas.js?v=3"></script>
+  <script src="/static/waters-universe.js?v=11"></script>
+  <script src="/static/waters-machine.js?v=47"></script>
+  <script src="/static/answer-feedback.js?v=2"></script>
+  <script src="/static/employee.js?v=42"></script>
+</body>
+</html>

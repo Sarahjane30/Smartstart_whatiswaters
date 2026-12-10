@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartStart — Employer Command Center (build 22)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css?v=69" />
+</head>
+<body class="employer-page">
+  <div class="app-shell" id="employer-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SS</div>
+        <div>
+          <div class="brand-name">SmartStart</div>
+          <div class="brand-sub">Employer Command Center · build 22</div>
+        </div>
+      </div>
+
+      <div class="signed-in" id="signed-in-user">
+        <span class="muted tiny">Signed in…</span>
+      </div>
+
+      <nav class="nav" aria-label="Primary" id="primary-nav">
+        <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+        <button class="nav-btn" data-section="alerts">Alerts</button>
+        <button class="nav-btn" data-section="analytics">Analytics</button>
+        <button class="nav-btn" data-section="roles">Role Views</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="btn-link" href="/ai">Open AI Features →</a>
+        <button type="button" class="btn-link" id="sign-out-btn">Exit to portal / sign out</button>
+        <div class="pill synthetic">SYNTHETIC DATA ONLY</div>
+        <p class="muted tiny">Sample login required · No real PII · Seed 42 demo cohort</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <p class="muted" id="page-subtitle">Pipeline status across all synthetic joiners</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="role-filters" role="group" aria-label="Work queue filters">
+            <button class="role-btn active" data-role="All" title="Every joiner in your scope">
+              All
+            </button>
+            <button class="role-btn role-hr" data-role="HR" title="Docs pending — People Ops queue">
+              HR queue
+            </button>
+            <button class="role-btn role-it" data-role="IT" title="Hardware / SLA — IT queue">
+              IT queue
+            </button>
+            <button class="role-btn role-mgr" data-role="Manager" title="Day-1 &amp; project readiness — manager queue">
+              Manager queue
+            </button>
+          </div>
+          <button id="sim-btn" type="button" class="btn-sim"><span class="btn-sim-dot" aria-hidden="true"></span>Simulate a new hire</button>
+          <button id="refresh-btn" class="btn-secondary">Refresh</button>
+        </div>
+      </header>
+      <div class="role-hero" id="role-hero" hidden></div>
+      <p class="filter-explain" id="filter-explain">
+        <strong>All</strong> — every joiner in your scope. These buttons are <em>work queues</em> (who needs to act), not which hiring manager owns the person.
+      </p>
+
+      <section id="section-dashboard" class="section active">
+        <div class="kpi-row" id="dashboard-kpis"></div>
+        <div class="dash-split" id="dash-split" hidden>
+          <div class="card">
+            <div class="card-head">
+              <h2 id="needs-now-title">Needs you now</h2>
+              <button type="button" class="btn-link" data-goto="actions" id="needs-now-more">See all →</button>
+            </div>
+            <div id="needs-now" class="nn-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Alerts for you</h2>
+              <button type="button" class="btn-link" data-goto="alerts">All alerts →</button>
+            </div>
+            <div id="dash-alerts" class="al-list"></div>
+          </div>
+        </div>
+        <div class="dash-extra" id="dash-extra" hidden></div>
+        <div class="card" id="pipeline-card">
+          <div class="card-head">
+            <h2>Joiner pipeline</h2>
+            <span class="muted tiny" id="dashboard-count"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="joiners-table">
+              <thead>
+                <tr>
+                  <th>Joiner</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>
+                    <span class="th-tip" tabindex="0" data-tip="Hiring manager for this joiner — cohort is split across Ava Chen, Leo Park, Priya Singh, and Jordan Cole">
+                      Manager <span class="tip-mark" aria-hidden="true">?</span>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-tip" tabindex="0" data-tip="Current onboarding stage: Offer → Docs → IT → Day-1 → Project ready">
+                      State <span class="tip-mark" aria-hidden="true">?</span>
+                    </span>
+                  </th>
+                  <th>Progress</th>
+                  <th>Bottleneck</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-actions" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="actions-title">My actions</h2>
+            <span class="muted tiny" id="actions-count"></span>
+          </div>
+          <div id="actions-list" class="action-list"></div>
+        </div>
+      </section>
+
+      <section id="section-learning" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h2>Team learning</h2>
+            <span class="muted tiny" id="learning-count"></span>
+          </div>
+          <div id="learning-kpis" class="learn-kpis"></div>
+          <div id="learning-list" class="learn-list"><p class="muted">Loading learning progress…</p></div>
+        </div>
+      </section>
+
+      <section id="section-joiners" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="joiners-title">Joiners</h2>
+            <div class="joiner-tools">
+              <span class="chip-filter" id="joiners-filter" hidden></span>
+              <span class="muted tiny" id="joiners-count"></span>
+            </div>
+          </div>
+          <p class="muted tiny journey-legend">Journey: <span class="j-chip done">✓ Done</span> <span class="j-chip active">● In progress</span> <span class="j-chip attention">⚠ Attention</span> <span class="j-chip blocked">! Blocked</span> <span class="j-chip waiting">○ Not started</span></p>
+          <div id="joiners-list" class="joiner-list"></div>
+        </div>
+      </section>
+
+      <section id="section-alerts" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h2>Active alerts</h2>
+            <span class="muted tiny" id="alerts-count"></span>
+          </div>
+          <div id="alerts-list" class="alerts-list"></div>
+        </div>
+      </section>
+
+      <section id="section-analytics" class="section">
+        <p class="analytics-banner muted" id="analytics-focus"></p>
+        <div class="kpi-row" id="analytics-kpis"></div>
+        <div id="role-insights" class="role-insights"></div>
+        <div class="charts-grid analytics-panels" id="analytics-panels">
+          <div class="card">
+            <div class="card-head">
+              <h2>Where people are stuck</h2>
+              <span class="muted tiny" id="bn-chart-sub"></span>
+            </div>
+            <p class="muted tiny analytics-hint">Bottleneck counts for the filtered queue — click Assign on the Dashboard to hand one off.</p>
+            <div id="bottleneck-bars" class="h-bars" role="img" aria-label="Bottleneck counts"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Pipeline distribution</h2>
+              <span class="muted tiny">Joiners at each stage</span>
+            </div>
+            <p class="muted tiny analytics-hint">Offer → Docs → IT → Day-1 → Project ready</p>
+            <div id="stage-bars" class="h-bars h-bars-stage" role="img" aria-label="Joiners by onboarding state"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-roles" class="section">
+        <div class="integrations" id="integrations"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Role-focused queue</h2>
+            <span class="muted tiny" id="role-focus-label">All roles</span>
+          </div>
+          <div id="role-focus" class="role-focus"></div>
+        </div>
+      </section>
+
+      <section id="section-knowledge" class="section">
+        <div id="kb-root" class="kb"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="joiner-drawer" class="joiner-drawer" hidden aria-hidden="true" aria-label="Joiner detail">
+    <div class="drawer-head">
+      <div>
+        <p class="muted tiny" id="drawer-kicker">Joiner detail</p>
+        <h2 id="drawer-name">—</h2>
+        <p class="muted tiny" id="drawer-email"></p>
+      </div>
+      <button type="button" class="btn-secondary" id="drawer-close" aria-label="Close detail panel">Close</button>
+    </div>
+    <div id="drawer-body" class="drawer-body">
+      <p class="muted">Select a joiner from the pipeline table.</p>
+    </div>
+  </aside>
+
+  <div id="assign-backdrop" class="drawer-backdrop" hidden></div>
+  <div
+    id="assign-modal"
+    class="assign-modal"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="assign-title"
+  >
+    <header class="assign-head">
+      <div>
+        <p class="muted tiny" id="assign-kicker">Assign to the team</p>
+        <h2 id="assign-title">Choose someone on the team</h2>
+        <p class="muted" id="assign-sub"></p>
+      </div>
+      <button type="button" class="btn-secondary" id="assign-close">Close</button>
+    </header>
+    <div id="assign-body" class="assign-body">
+      <p class="muted">Loading team…</p>
+    </div>
+  </div>
+
+  <div id="course-backdrop" class="drawer-backdrop course-backdrop" hidden></div>
+  <div id="course-modal" class="assign-modal course-modal" hidden role="dialog" aria-modal="true" aria-labelledby="course-title">
+    <header class="assign-head">
+      <div>
+        <p class="muted tiny" id="course-kicker">Add to learning</p>
+        <h2 id="course-title">Add a course</h2>
+        <p class="muted" id="course-sub"></p>
+      </div>
+      <button type="button" class="btn-secondary" id="course-close">Close</button>
+    </header>
+    <form id="course-form" class="course-form">
+      <p class="course-label">Approved library</p>
+      <div id="course-library" class="course-library"></div>
+      <details class="course-custom">
+        <summary>Or add a custom course</summary>
+        <label>Title <input id="course-custom-title" type="text" maxlength="80" placeholder="e.g. Pod onboarding walkthrough" /></label>
+        <label>Minutes <input id="course-custom-min" type="number" min="5" max="240" value="30" /></label>
+      </details>
+      <div class="course-row">
+        <label>Due date (optional) <input id="course-due" type="date" /></label>
+      </div>
+      <label class="course-note">Note to the joiner (optional)
+        <textarea id="course-note" maxlength="300" rows="2" placeholder="Why this course matters for their first project"></textarea>
+      </label>
+      <p class="muted tiny">The course appears in their Learning tab and they get a notification. Synthetic demo — resets on restart.</p>
+      <div class="course-acts">
+        <button type="submit" class="btn-primary" id="course-submit">Add course</button>
+        <button type="button" class="btn-secondary" id="course-cancel">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <button type="button" id="nia-launcher" class="nia-launcher" aria-controls="nia-panel" aria-expanded="false" hidden>
+    <span class="nia-orb" aria-hidden="true"><canvas class="orb-globe"></canvas></span>
+    <span class="nia-launcher-text"><strong>NIA</strong><span>Ask about your joiners</span></span>
+    <span id="nia-badge" class="nia-badge" hidden></span>
+  </button>
+  <section id="nia-panel" class="nia-panel" role="dialog" aria-modal="false" aria-labelledby="nia-title" hidden>
+    <header class="nia-head">
+      <span class="nia-orb" aria-hidden="true"><canvas class="orb-globe"></canvas></span>
+      <div class="nia-head-text">
+        <h2 id="nia-title">NIA</h2>
+        <p>New-Hire Intelligence Assistant</p>
+      </div>
+      <span id="nia-role" class="nia-role-pill"></span>
+      <button type="button" id="nia-briefing-btn" class="nia-head-btn">My briefing</button>
+      <button type="button" id="nia-close" class="nia-head-btn nia-icon-btn" aria-label="Close NIA">✕</button>
+    </header>
+    <div class="nia-stage">
+      <canvas id="ira-globe" class="ira-globe nia-globe" aria-hidden="true"></canvas>
+      <div id="nia-log" class="nia-log" aria-live="polite"></div>
+    </div>
+    <div id="nia-suggest" class="nia-suggest"></div>
+    <form id="nia-form" class="nia-form" autocomplete="off">
+      <input id="nia-input" type="text" maxlength="500" placeholder="Ask NIA anything…" aria-label="Ask NIA" />
+      <button type="submit" class="nia-send" aria-label="Send">↑</button>
+    </form>
+    <p class="nia-foot">Answers use your access level and synthetic SmartStart data only. Actions need your confirmation.</p>
+  </section>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+  <script src="/static/session.js?v=24"></script>
+  <script src="/static/motion.js?v=25"></script>
+  <script src="/static/answer-feedback.js?v=2"></script>
+  <script src="/static/app.js?v=31"></script>
+  <script src="/static/employer-learning.js?v=24"></script>
+  <script src="/static/sim.js?v=8"></script>
+  <script src="/static/ira-globe.js?v=26"></script>
+  <script src="/static/nia.js?v=36"></script>
+  <script src="/static/knowledge.js?v=3"></script>
+</body>
+</html>
