@@ -30,7 +30,7 @@ ira = [
 # Always launch with:  python -m ira
 
 [tool.hatch.build.targets.wheel]
-packages = ["backend", "icims", "servicenow", "jira", "ira", "ithelp"]
+packages = ["backend", "ira"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "icims/tests", "servicenow/tests", "jira/tests", "ithelp/tests"]

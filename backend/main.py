@@ -1375,20 +1375,8 @@ def recommendations(joiner_id: str) -> RecommendationsResponse:
 
 if FRONTEND_DIR.exists():
     @app.get("/")
-    def portal() -> FileResponse:
-        return FileResponse(FRONTEND_DIR / "portal.html", headers=NO_CACHE)
-
-    @app.get("/command-center")
-    @app.get("/employer")
-    def command_center() -> FileResponse:
-        return FileResponse(FRONTEND_DIR / "index.html", headers=NO_CACHE)
-
     @app.get("/employee")
     def employee_experience() -> FileResponse:
         return FileResponse(FRONTEND_DIR / "employee.html", headers=NO_CACHE)
-
-    @app.get("/ai")
-    def ai_features() -> FileResponse:
-        return FileResponse(FRONTEND_DIR / "ai.html", headers=NO_CACHE)
 
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")

@@ -71,35 +71,3 @@ def test_layer4_chatbot_predict_recommendations():
         assert client.get("/api/recommendations/SYN-J-MISSING").status_code == 404
 
 
-def test_layer4_frontend_and_health():
-    with TestClient(app) as client:
-        health = client.get("/health").json()
-        assert health["layer"] == "4"
-
-        page = client.get("/ai")
-        assert page.status_code == 200
-        assert "AI Features" in page.text
-        assert "IRA" in page.text
-        assert "Predictive" in page.text or "predict" in page.text.lower()
-        assert "recommend" in page.text.lower()
-
-        js = client.get("/static/ai.js")
-        assert js.status_code == 200
-        assert "/api/chatbot/" in js.text
-        assert "/api/predict/" in js.text
-        assert "/api/recommendations/" in js.text
-
-        css = client.get("/static/style.css")
-        assert css.status_code == 200
-        assert ".chat-log" in css.text or ".bubble" in css.text
-
-        home = client.get("/employer")
-        assert "/ai" in home.text
-        emp = client.get("/employee")
-        assert "Employer Command Center" not in emp.text
-        assert "session.js" in emp.text
-        portal = client.get("/")
-        assert "pick-employer" in portal.text
-        assert "pick-employee" in portal.text
-        assert "Open Command Center" in portal.text
-        assert "Open Workspace" in portal.text

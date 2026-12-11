@@ -112,10 +112,3 @@ def test_nia_learning_answers_and_confirm_gated_add():
         assert r["intent"] == "denied"
 
 
-def test_frontend_learning_and_globe_wiring():
-    html = (FRONTEND / "index.html").read_text()
-    assert 'id="section-learning"' in html and 'id="course-modal"' in html
-    assert "/static/employer-learning.js" in html
-    assert 'id="ira-globe"' in html and "/static/ira-globe.js" in html
-    assert "iraGlobe?.setThinking(true)" in (FRONTEND / "nia.js").read_text()
-    assert "assigned_by" in (FRONTEND / "employee.js").read_text()
