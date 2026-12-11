@@ -50,15 +50,36 @@ function requireEmployerSession() {
 
 function requireEmployeeSession() {
   const s = readSession();
-  if (!s || s.persona !== "employee" || !s.employeeId) {
-    window.location.replace("/?need=employee");
-    return null;
+  if (s && s.persona === "employee" && s.employeeId) return s;
+  let joiner = null;
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "/api/joiners", false);
+    xhr.send();
+    if (xhr.status === 200) joiner = (JSON.parse(xhr.responseText) || [])[0] || null;
+  } catch {
+    /* fall through */
   }
-  return s;
+  if (!joiner) return null;
+  const fresh = {
+    persona: "employee",
+    role: String(joiner.role_type).toUpperCase(),
+    employeeId: joiner.id,
+    employeeName: joiner.name,
+    department: joiner.department,
+    at: new Date().toISOString(),
+  };
+  writeSession(fresh);
+  fetch("/api/ira/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ employee_id: joiner.id, employee_name: joiner.name, department: joiner.department, role_type: fresh.role }),
+  }).catch(() => {});
+  return fresh;
 }
 
 function exitToPortal() {
   clearSession();
   fetch("/api/ira/session", { method: "DELETE" }).catch(() => {});
-  window.location.href = "/?reset=1";
+  window.location.href = "/";
 }
